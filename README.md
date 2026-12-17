@@ -18,7 +18,7 @@ sauvegardes, saisie du nom, écran titre avec logo latin, et générique.
 
 ## 1.1 Ce qu'il vous faut
 
-Le patch : `patch/Pocket_Love_if_FR_v1.1.ips`.
+Le patch : `patch/Pocket_Love_if_FR_v1.1.1.ips`.
 
 **Votre propre** copie de la cartouche **japonaise**, non modifiée et sans en-tête. Aucune ROM
 n'est fournie ici. Vérifiez-la :
@@ -56,7 +56,7 @@ Fabriquez une fois pour toutes une ROM patchée :
 - ou avec l'outil fourni (Python 3) :
 
   ```
-  python tools/ips.py apply "Pocket Love - if (Japan).ngc" patch/Pocket_Love_if_FR_v1.1.ips Pocket_Love_if_FR.ngc
+  python tools/ips.py apply "Pocket Love - if (Japan).ngc" patch/Pocket_Love_if_FR_v1.1.1.ips Pocket_Love_if_FR.ngc
   ```
 
 La ROM obtenue doit avoir ces empreintes, quel que soit l'outil :
@@ -67,7 +67,9 @@ La ROM obtenue doit avoir ces empreintes, quel que soit l'outil :
 | CRC32 | `E1444130` |
 | SHA-1 | `46fa2379e9bc410ed470208965c620b73f17a634` |
 
-## 1.4 Ce qui a été vérifié, ce qui ne l'a pas été (v1.1)
+## 1.4 Ce qui a été vérifié, ce qui ne l'a pas été (v1.1.1)
+
+**Nouveau en v1.1.1** : correction du fichier de patch seulement, la traduction ne change pas. La v1.1 laissait à l'outil de patch le soin de remplir une partie de la zone ajoutée (2 Mio → 4 Mio) avec des zéros ; certains outils la remplissent avec des FF, ce qui abîmait le jeu (lettres ou textes manquants). Le patch écrit maintenant tout lui-même. La ROM française obtenue est identique à celle de la v1.1 (mêmes empreintes).
 
 Vérifié à l'émulateur : écran titre et menu, saisie du nom, début du jeu (réveil, cérémonie
 d'entrée, réunion de classe, comparé image par image à la version japonaise), planning de la

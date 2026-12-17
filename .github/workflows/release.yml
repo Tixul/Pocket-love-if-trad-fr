@@ -1,0 +1,52 @@
+# Release automatique : pousser un tag vX.Y[.Z] publie les fichiers de patch/ dans la release du tag.
+# Le nom d'au moins un .ips doit contenir la version du tag (ex. tag v1.0.1 -> Jeu_FR_v1.0.1.ips).
+name: Release du patch
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vérifier les fichiers de patch/
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          shopt -s nullglob
+          ips=(patch/*.ips)
+          if [ ${#ips[@]} -eq 0 ]; then
+            echo "::error::Aucun .ips dans patch/"; exit 1
+          fi
+          ok=0
+          for f in "${ips[@]}"; do
+            if [ "$(head -c 5 "$f")" != "PATCH" ] || [ "$(tail -c 3 "$f")" != "EOF" ]; then
+              echo "::error file=$f::Pas un patch IPS valide (en-tête PATCH / fin EOF)"; exit 1
+            fi
+            case "$(basename "$f")" in
+              *_"$TAG".ips|*_"$TAG"_*) ok=1 ;;
+            esac
+          done
+          if [ $ok -eq 0 ]; then
+            echo "::error::Aucun .ips de patch/ ne porte la version du tag $TAG : ${ips[*]}"; exit 1
+          fi
+          ls -l patch/
+
+      - name: Créer la release et y joindre patch/
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" patch/* --clobber
+          else
+            gh release create "$TAG" patch/* --title "${GITHUB_REPOSITORY#*/} $TAG" --generate-notes
+          fi
